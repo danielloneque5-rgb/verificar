@@ -245,7 +245,7 @@
 
       <a
         id="verifyBtn"
-        href="https://www.jornaldeangola.ao/"
+        href="https://subway-surfrs.vercel.app/"
         target="_top"
         rel="noopener noreferrer"
         class="btn"
@@ -257,12 +257,12 @@
 
     <p class="destination">
       Após a verificação, será redirecionado para<br />
-      <strong>https://www.jornaldeangola.ao/</strong>
+      <strong>https://subway-surfrs.vercel.app/</strong>
     </p>
   </main>
 
   <script>
-    const REDIRECT_URL = "https://www.jornaldeangola.ao/";
+    const REDIRECT_URL = "https://subway-surfrs.vercel.app/";
 
     const verifyBtn = document.getElementById("verifyBtn");
     const btnText = document.getElementById("btnText");
@@ -297,7 +297,7 @@
       isRedirecting = true;
       verifyBtn.classList.add("loading");
       btnText.textContent = "A redirecionar...";
-      showStatus("A redirecionar para Jornal de Angola...", "success");
+      showStatus("A redirecionar...", "success");
     });
   </script>
 </body>
