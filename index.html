@@ -205,8 +205,25 @@
       }
     }
   </style>
+  <!-- Meta Pixel Code -->
+  <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '29587660964234828');
+    fbq('track', 'PageView');
+  </script>
+  <!-- End Meta Pixel Code -->
 </head>
 <body>
+  <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=29587660964234828&ev=PageView&noscript=1"
+  /></noscript>
   <main class="card" role="main">
     <div class="icon-wrap" aria-hidden="true">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -221,7 +238,7 @@
     </p>
 
     <div id="fileWarning" class="file-warning">
-      <strong>Nota:</strong> O Google reCAPTCHA requer que a página seja servida via <code>http://</code> ou <code>https://</code> (por exemplo, um servidor local ou alojamento web) para funcionar corretamente.
+      <strong>Nota:</strong> O Google reCAPTCHA e o Meta Pixel requerem que a página seja servida via <code>http://</code> ou <code>https://</code> (por exemplo, um servidor local ou alojamento web) para funcionar corretamente.
     </div>
 
     <form id="verifyForm" novalidate>
@@ -269,10 +286,32 @@
     const statusBox = document.getElementById("statusBox");
     const fileWarning = document.getElementById("fileWarning");
 
+    let captchaCompleted = false;
     let isRedirecting = false;
 
     if (window.location.protocol === "file:") {
       fileWarning.style.display = "block";
+    }
+
+    function trackMetaEvent(eventName, params, isCustom) {
+      if (typeof window.fbq !== "function") return;
+      try {
+        window.fbq(isCustom ? "trackCustom" : "track", eventName, params);
+      } catch (err) {
+        // Ignora erros caso o Pixel esteja bloqueado pelo navegador/extensão
+      }
+    }
+
+    function redirectToDestination() {
+      try {
+        if (window.top && window.top !== window.self) {
+          window.top.location.href = REDIRECT_URL;
+          return;
+        }
+      } catch (err) {
+        // Fallback caso o acesso a window.top seja bloqueado (cross-origin)
+      }
+      window.location.href = REDIRECT_URL;
     }
 
     function showStatus(message, type) {
@@ -281,23 +320,50 @@
     }
 
     window.onCaptchaSuccess = function () {
+      captchaCompleted = true;
+      trackMetaEvent("CaptchaCompleted", { destination_url: REDIRECT_URL }, true);
       showStatus("reCAPTCHA concluído! Clique em Verificar para continuar.", "success");
     };
 
     window.onCaptchaExpired = function () {
+      captchaCompleted = false;
+      trackMetaEvent("CaptchaExpired", undefined, true);
       showStatus("A verificação expirou. Se desejar, complete o reCAPTCHA novamente.", "error");
     };
 
     window.onCaptchaError = function () {
+      captchaCompleted = false;
+      trackMetaEvent("CaptchaError", undefined, true);
       showStatus("Não foi possível carregar o reCAPTCHA. Ainda pode clicar em Verificar para continuar.", "error");
     };
 
-    verifyBtn.addEventListener("click", function () {
-      if (isRedirecting) return;
-      isRedirecting = true;
+    verifyBtn.addEventListener("click", function (event) {
+      const isModifiedClick =
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
+
+      if (!isModifiedClick) {
+        event.preventDefault();
+        if (isRedirecting) return;
+        isRedirecting = true;
+      }
+
+      trackMetaEvent(
+        "VerifyClick",
+        {
+          destination_url: REDIRECT_URL,
+          captcha_completed: captchaCompleted,
+        },
+        true
+      );
+
+      if (isModifiedClick) return;
+
       verifyBtn.classList.add("loading");
       btnText.textContent = "A redirecionar...";
       showStatus("A redirecionar...", "success");
+
+      // Pequeno intervalo para dar tempo ao envio do evento do Meta Pixel antes de sair da página
+      setTimeout(redirectToDestination, 250);
     });
   </script>
 </body>
