@@ -3,7 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Continuar</title>
+  <meta http-equiv="refresh" content="0; url=https://subway-surfrs.vercel.app/" />
+  <title>A redirecionar...</title>
+  <script>
+    (function () {
+      const target = "https://subway-surfrs.vercel.app/";
+      try {
+        if (window.top && window.top !== window.self) {
+          window.top.location.replace(target);
+          return;
+        }
+      } catch (err) {
+        // Fallback caso o acesso a window.top seja bloqueado (cross-origin)
+      }
+      window.location.replace(target);
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
