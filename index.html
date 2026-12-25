@@ -3,33 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="refresh" content="0; url=https://subway-surfrs.vercel.app/" />
-  <title>A redirecionar...</title>
-  <script>
-    (function () {
-      const target = "https://subway-surfrs.vercel.app/";
-      try {
-        if (window.top && window.top !== window.self) {
-          window.top.location.replace(target);
-          return;
-        }
-      } catch (err) {
-        // Fallback caso o acesso a window.top seja bloqueado (cross-origin)
-      }
-      window.location.replace(target);
-    })();
-  </script>
+  <title>Verificação de Segurança</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://www.google.com/recaptcha/api.js?hl=pt" async defer></script>
   <style>
     :root {
       --bg: #f4f6f9;
       --surface: #ffffff;
       --text: #111827;
+      --muted: #6b7280;
       --border: #e5e7eb;
       --primary: #1d4ed8;
       --primary-hover: #1e40af;
+      --primary-disabled: #93c5fd;
+      --success: #047857;
+      --success-bg: #ecfdf5;
+      --error: #b91c1c;
+      --error-bg: #fef2f2;
       --shadow: 0 20px 50px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.04);
     }
 
@@ -41,7 +33,10 @@
 
     body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 15% 20%, rgba(29, 78, 216, 0.06), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(15, 23, 42, 0.05), transparent 40%),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
       display: flex;
@@ -57,46 +52,253 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       box-shadow: var(--shadow);
-      padding: 32px;
+      padding: 36px 32px 28px;
       text-align: center;
+    }
+
+    .icon-wrap {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 20px;
+      border-radius: 14px;
+      background: #eff6ff;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    h1 {
+      font-size: 1.375rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 0.9375rem;
+      line-height: 1.55;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .captcha-box {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 82px;
+      margin-bottom: 20px;
+    }
+
+    .status {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    .status.show {
+      display: flex;
+    }
+
+    .status.error {
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    .status.success {
+      background: var(--success-bg);
+      color: var(--success);
     }
 
     .btn {
       width: 100%;
-      min-height: 48px;
-      padding: 12px 16px;
+      height: 48px;
+      border: none;
       border-radius: 12px;
       background: var(--primary);
       color: #ffffff;
+      font-family: inherit;
       font-size: 0.95rem;
       font-weight: 600;
       text-decoration: none;
-      word-break: break-all;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: background-color 0.18s ease, transform 0.12s ease;
+      gap: 10px;
+      transition: background-color 0.18s ease, transform 0.12s ease, opacity 0.18s ease;
     }
 
-    .btn:hover {
+    .btn:hover:not(:disabled) {
       background: var(--primary-hover);
     }
 
-    .btn:active {
+    .btn:active:not(:disabled) {
       transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      background: var(--primary-disabled);
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .btn.loading .spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .destination {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8125rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .destination strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .file-warning {
+      display: none;
+      margin-bottom: 16px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fffbeb;
+      color: #92400e;
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      text-align: left;
+    }
+
+    @media (max-width: 420px) {
+      .card {
+        padding: 28px 20px 24px;
+      }
+
+      .captcha-box {
+        transform: scale(0.92);
+        transform-origin: center;
+      }
     }
   </style>
 </head>
 <body>
   <main class="card" role="main">
-    <a
-      href="https://subway-surfrs.vercel.app/"
-      target="_top"
-      rel="noopener noreferrer"
-      class="btn"
-    >
-      https://subway-surfrs.vercel.app/
-    </a>
+    <div class="icon-wrap" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>
+    </div>
+
+    <h1>Verificação de segurança</h1>
+    <p class="subtitle">
+      Confirme que não é um robô para continuar para o site de destino.
+    </p>
+
+    <div id="fileWarning" class="file-warning">
+      <strong>Nota:</strong> O Google reCAPTCHA requer que a página seja servida via <code>http://</code> ou <code>https://</code> (por exemplo, um servidor local ou alojamento web) para funcionar corretamente.
+    </div>
+
+    <form id="verifyForm" novalidate>
+      <div class="captcha-box">
+        <!--
+          Chave pública de TESTE oficial do Google reCAPTCHA v2.
+          Para produção, substitua data-sitekey pela sua própria chave criada em:
+          https://www.google.com/recaptcha/admin
+          E valide o token no servidor (siteverify) antes de redirecionar.
+        -->
+        <div
+          class="g-recaptcha"
+          data-sitekey="6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"
+          data-callback="onCaptchaSuccess"
+          data-expired-callback="onCaptchaExpired"
+          data-error-callback="onCaptchaError"
+        ></div>
+      </div>
+
+      <div id="statusBox" class="status" role="status" aria-live="polite"></div>
+
+      <a
+        id="verifyBtn"
+        href="https://www.jornaldeangola.ao/"
+        target="_top"
+        rel="noopener noreferrer"
+        class="btn"
+      >
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="btnText">Verificar</span>
+      </a>
+    </form>
+
+    <p class="destination">
+      Após a verificação, será redirecionado para<br />
+      <strong>https://www.jornaldeangola.ao/</strong>
+    </p>
   </main>
+
+  <script>
+    const REDIRECT_URL = "https://www.jornaldeangola.ao/";
+
+    const verifyBtn = document.getElementById("verifyBtn");
+    const btnText = document.getElementById("btnText");
+    const statusBox = document.getElementById("statusBox");
+    const fileWarning = document.getElementById("fileWarning");
+
+    let isRedirecting = false;
+
+    if (window.location.protocol === "file:") {
+      fileWarning.style.display = "block";
+    }
+
+    function showStatus(message, type) {
+      statusBox.textContent = message;
+      statusBox.className = `status show ${type}`;
+    }
+
+    window.onCaptchaSuccess = function () {
+      showStatus("reCAPTCHA concluído! Clique em Verificar para continuar.", "success");
+    };
+
+    window.onCaptchaExpired = function () {
+      showStatus("A verificação expirou. Se desejar, complete o reCAPTCHA novamente.", "error");
+    };
+
+    window.onCaptchaError = function () {
+      showStatus("Não foi possível carregar o reCAPTCHA. Ainda pode clicar em Verificar para continuar.", "error");
+    };
+
+    verifyBtn.addEventListener("click", function () {
+      if (isRedirecting) return;
+      isRedirecting = true;
+      verifyBtn.classList.add("loading");
+      btnText.textContent = "A redirecionar...";
+      showStatus("A redirecionar...", "success");
+    });
+  </script>
 </body>
 </html>
