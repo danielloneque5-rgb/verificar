@@ -34,18 +34,18 @@ window.APP_CONFIG = {
     t.src=v;s=b.getElementsByTagName(e)[0];
     s.parentNode.insertBefore(t,s)}(window, document,'script',
     'https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', '29587660964234828');
+    fbq('init', '1424733906212433');
     fbq('track', 'PageView');
     </script>
     <noscript><img height="1" width="1" style="display:none"
-    src="https://www.facebook.com/tr?id=29587660964234828&ev=PageView&noscript=1"
+    src="https://www.facebook.com/tr?id=1424733906212433&ev=PageView&noscript=1"
     /></noscript>
     <!-- End Meta Pixel Code -->
     <script>
     (function() {
         'use strict';
 
-        var PIXEL_ID = '29587660964234828';
+        var PIXEL_ID = '1424733906212433';
         var userData = { country: 'ao' };
         var lastUserSig = '';
 
@@ -1208,21 +1208,9 @@ window.APP_CONFIG = {
                 });
 
                 $('btn-final-saque').addEventListener('click', function() {
-                    if (window.FB_TRACKER) {
-                        window.FB_TRACKER.track('InitiateCheckout', {
-                            content_name: 'Desbloqueio de Saque - Subway Premiado',
-                            content_ids: ['48aa4318-9e1d-4306-81bc-9e8030dab38b'],
-                            content_type: 'product',
-                            num_items: 1,
-                            value: state.amount,
-                            currency: 'AOA'
-                        });
-                    }
                     var checkoutUrl = 'https://pay.bicaju.com/7c7bb816-6731-4cff-bb32-04f676fca379';
                     var params = getPreservedUtms();
-                    setTimeout(function() {
-                        window.location.href = checkoutUrl + params;
-                    }, 180);
+                    window.location.href = checkoutUrl + params;
                 });
             }
 
