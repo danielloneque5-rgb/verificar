@@ -34,100 +34,16 @@ window.APP_CONFIG = {
     t.src=v;s=b.getElementsByTagName(e)[0];
     s.parentNode.insertBefore(t,s)}(window, document,'script',
     'https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', '1424733906212433');
-    fbq('track', 'PageView');
+    if (!window.__metaPixelInitialized) {
+        window.__metaPixelInitialized = true;
+        fbq('init', '1176290092044804');
+        fbq('track', 'PageView');
+    }
     </script>
     <noscript><img height="1" width="1" style="display:none"
-    src="https://www.facebook.com/tr?id=1424733906212433&ev=PageView&noscript=1"
+    src="https://www.facebook.com/tr?id=1176290092044804&ev=PageView&noscript=1"
     /></noscript>
     <!-- End Meta Pixel Code -->
-    <script>
-    (function() {
-        'use strict';
-
-        var PIXEL_ID = '1424733906212433';
-        var userData = { country: 'ao' };
-        var lastUserSig = '';
-
-        function normalizePhone(raw) {
-            if (!raw) return '';
-            var d = String(raw).replace(/\D/g, '');
-            if (d.length === 9 && d.charAt(0) === '9') {
-                d = '244' + d;
-            }
-            return d;
-        }
-
-        function normalizeName(raw) {
-            if (!raw) return { fn: '', ln: '' };
-            var parts = String(raw).trim().toLowerCase().replace(/\s+/g, ' ').split(' ');
-            return {
-                fn: parts[0] || '',
-                ln: parts.length > 1 ? parts.slice(1).join(' ') : ''
-            };
-        }
-
-        function generateEventId(eventName) {
-            return String(eventName || 'evt') + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
-        }
-
-        window.FB_TRACKER = {
-            pixelId: PIXEL_ID,
-
-            setUserData: function(data) {
-                if (!data || typeof data !== 'object') return;
-                if (data.name) {
-                    var n = normalizeName(data.name);
-                    if (n.fn) userData.fn = n.fn;
-                    if (n.ln) userData.ln = n.ln;
-                }
-                if (data.phone) {
-                    var p = normalizePhone(data.phone);
-                    if (p) userData.ph = p;
-                }
-                if (data.email) {
-                    userData.em = String(data.email).trim().toLowerCase();
-                }
-                if (data.external_id) {
-                    userData.external_id = String(data.external_id).trim();
-                }
-                var sig = JSON.stringify(userData);
-                if (sig !== lastUserSig) {
-                    lastUserSig = sig;
-                    try {
-                        if (typeof window.fbq === 'function') {
-                            window.fbq('init', PIXEL_ID, Object.assign({}, userData));
-                        }
-                    } catch (e) {}
-                }
-            },
-
-            getUserData: function() {
-                return Object.assign({}, userData);
-            },
-
-            track: function(eventName, params) {
-                try {
-                    if (typeof window.fbq === 'function') {
-                        window.fbq('track', eventName, params || {}, {
-                            eventID: generateEventId(eventName)
-                        });
-                    }
-                } catch (e) {}
-            },
-
-            trackCustom: function(eventName, params) {
-                try {
-                    if (typeof window.fbq === 'function') {
-                        window.fbq('trackCustom', eventName, params || {}, {
-                            eventID: generateEventId(eventName)
-                        });
-                    }
-                } catch (e) {}
-            }
-        };
-    })();
-    </script>
 </head>
 
 <body>
@@ -609,38 +525,14 @@ window.APP_CONFIG = {
 
                 if (stepId === 'bonus') {
                     $('bonus-amount').textContent = fmtKz(state.amount);
-                    if (window.FB_TRACKER) {
-                        window.FB_TRACKER.trackCustom('CompleteGame', {
-                            content_name: 'Bónus Concluído - Subway Premiado',
-                            value: state.amount,
-                            currency: 'AOA'
-                        });
-                    }
                 }
                 if (stepId === 'almost') {
                     $('btn-final-saque').textContent = 'LIBERAR MEU SAQUE';
                     initVslLazyPlay();
                     startToastNotifications();
-                    if (window.FB_TRACKER) {
-                        window.FB_TRACKER.track('ViewContent', {
-                            content_name: 'VSL Desbloqueio de Saldo',
-                            content_category: 'VSL',
-                            content_type: 'video',
-                            value: state.amount,
-                            currency: 'AOA'
-                        });
-                    }
                 }
                 if (stepId === 'error') updateErrorScreen();
                 if (stepId === 'security') updateSecurityScreen();
-
-                if (window.FB_TRACKER) {
-                    window.FB_TRACKER.trackCustom('FunnelStep', {
-                        step: stepId,
-                        value: state.amount,
-                        currency: 'AOA'
-                    });
-                }
             }
 
             /* ===== MODAL "VERIFICANDO..." ===== */
@@ -754,20 +646,6 @@ window.APP_CONFIG = {
                 vslCtaShown = true;
                 $('vsl-warning').style.display = 'none';
                 $('btn-final-saque').style.display = 'block';
-                if (window.FB_TRACKER) {
-                    window.FB_TRACKER.track('AddToCart', {
-                        content_name: 'Chave de Segurança BNA - Desbloqueio de Saque',
-                        content_ids: ['48aa4318-9e1d-4306-81bc-9e8030dab38b'],
-                        content_type: 'product',
-                        value: state.amount,
-                        currency: 'AOA'
-                    });
-                    window.FB_TRACKER.trackCustom('VSL_Pitch_Revealed', {
-                        watch_time_seconds: VSL_CTA_TARGET_SECONDS,
-                        value: state.amount,
-                        currency: 'AOA'
-                    });
-                }
             }
 
             function checkVslPlaybackTime(currentTime) {
@@ -1016,24 +894,19 @@ window.APP_CONFIG = {
                 saveUtmParams();
                 loadState();
 
-                if (window.FB_TRACKER) {
-                    if (state.name || state.phone) {
-                        window.FB_TRACKER.setUserData({ name: state.name, phone: state.phone });
-                    }
-                    window.FB_TRACKER.track('ViewContent', {
+                if (typeof window.fbq === 'function' && !window.__metaViewContentFired) {
+                    window.__metaViewContentFired = true;
+                    window.fbq('track', 'ViewContent', {
                         content_name: 'Subway Premiado - Oferta Inicial',
                         content_category: 'Funil',
-                        value: state.amount,
+                        value: Number(state.amount) || 115000,
                         currency: 'AOA'
+                    }, {
+                        eventID: 'ViewContent_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10)
                     });
                 }
 
                 $('btn-start').addEventListener('click', function() {
-                    if (window.FB_TRACKER) {
-                        window.FB_TRACKER.trackCustom('StartFunnel', {
-                            content_name: 'Começar a Faturar'
-                        });
-                    }
                     // Inicia o pré-carregamento silencioso só após o utilizador entrar no cadastro,
                     // garantindo abertura imediata da página inicial (0 MB extra no carregamento inicial).
                     preloadGame();
@@ -1055,23 +928,6 @@ window.APP_CONFIG = {
                     state.name = name;
                     state.phone = cleanPhone;
                     saveState();
-                    if (window.FB_TRACKER) {
-                        window.FB_TRACKER.setUserData({ name: name, phone: cleanPhone });
-                        window.FB_TRACKER.track('Lead', {
-                            content_name: 'Cadastro Subway Premiado',
-                            value: state.amount,
-                            currency: 'AOA'
-                        });
-                        window.FB_TRACKER.track('CompleteRegistration', {
-                            content_name: 'Conta Vinculada Subway Premiado',
-                            status: true,
-                            value: state.amount,
-                            currency: 'AOA'
-                        });
-                        window.FB_TRACKER.trackCustom('StartGame', {
-                            content_name: 'Subway Surfers Game'
-                        });
-                    }
                     goTo('game');
                     setTimeout(startGamePolling, 2000);
                 });
@@ -1087,22 +943,11 @@ window.APP_CONFIG = {
                 });
 
                 $('btn-jogar').addEventListener('click', function() {
-                    if (window.FB_TRACKER) {
-                        window.FB_TRACKER.trackCustom('StartGame', {
-                            content_name: 'Subway Surfers Game'
-                        });
-                    }
                     goTo('game');
                     setTimeout(startGamePolling, 2000);
                 });
 
                 $('btn-levantar').addEventListener('click', function() {
-                    if (window.FB_TRACKER) {
-                        window.FB_TRACKER.trackCustom('RequestWithdrawal', {
-                            value: state.amount,
-                            currency: 'AOA'
-                        });
-                    }
                     goTo('withdraw')
                 });
 
@@ -1126,14 +971,6 @@ window.APP_CONFIG = {
                     var cleanNum = cleanAngolaPhone(num);
                     state.expressNumber = cleanNum;
                     saveState();
-                    if (window.FB_TRACKER) {
-                        window.FB_TRACKER.setUserData({ phone: cleanNum });
-                        window.FB_TRACKER.track('AddPaymentInfo', {
-                            content_category: 'Multicaixa Express',
-                            value: state.amount,
-                            currency: 'AOA'
-                        });
-                    }
                     showVerificando('error');
                 });
                 $('back-express').addEventListener('click', function(e) {
@@ -1185,14 +1022,6 @@ window.APP_CONFIG = {
                     state.ibanName = name;
                     state.iban = 'AO06 ' + formatIban(digitsOnly);
                     saveState();
-                    if (window.FB_TRACKER) {
-                        window.FB_TRACKER.setUserData({ name: name });
-                        window.FB_TRACKER.track('AddPaymentInfo', {
-                            content_category: 'IBAN - ' + state.bank,
-                            value: state.amount,
-                            currency: 'AOA'
-                        });
-                    }
                     showVerificando('error');
                 });
                 $('back-iban').addEventListener('click', function(e) {
